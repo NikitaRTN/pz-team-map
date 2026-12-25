@@ -66,3 +66,13 @@ Real-time teammate tracking on the world map and minimap for **Project Zomboid B
 
 ### 1.0.0
 - Initial release for Project Zomboid Build 42.23.0.
+
+---
+
+## License / Лицензия
+
+**All Rights Reserved** — see [LICENSE](LICENSE).
+
+This is **not** MIT or open-source software. You may use the mod for playing and on servers (pointing players to the official Steam Workshop page), but **re-uploading, redistributing, modifying, or publishing derivative versions without explicit written permission from NikitaRTN (RiseShield) is prohibited.**
+
+**Все права защищены** — см. [LICENSE](LICENSE). Это **не** MIT-лицензия. Разрешено только личное использование в игре и запуск на серверах со ссылкой на официальную страницу в Steam Workshop. **Перезалив, распространение, изменение кода или публикация производных версий без письменного разрешения автора запрещены.**
