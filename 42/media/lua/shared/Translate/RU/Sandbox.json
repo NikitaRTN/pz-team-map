@@ -1,0 +1,23 @@
+{
+    "Sandbox_TeamMap": "Team Map (Команда на карте)",
+    "Sandbox_TeamMap_TeamMode": "Режим видимости команды",
+    "Sandbox_TeamMap_TeamMode_tooltip": "Определяет, какие игроки считаются вашей командой и отображаются на карте и миникарте.",
+    "Sandbox_TeamMap_TeamMode_option1": "Только фракция",
+    "Sandbox_TeamMap_TeamMode_option2": "Только убежище",
+    "Sandbox_TeamMap_TeamMode_option3": "Фракция и убежище",
+    "Sandbox_TeamMap_TeamMode_option4": "Все игроки (кооператив)",
+    "Sandbox_TeamMap_UpdateIntervalMs": "Интервал обновления позиций (мс)",
+    "Sandbox_TeamMap_UpdateIntervalMs_tooltip": "Как часто сервер отправляет координаты команды каждому игроку (250-5000 мс). Меньше — плавнее, больше — меньше трафика.",
+    "Sandbox_TeamMap_ShowInVehicle": "Значок транспорта",
+    "Sandbox_TeamMap_ShowInVehicle_tooltip": "Показывать значок машины рядом с меткой союзника, если он находится в транспорте.",
+    "Sandbox_TeamMap_ShowDirection": "Показывать направление",
+    "Sandbox_TeamMap_ShowDirection_tooltip": "Рисовать стрелку, указывающую, куда смотрит или движется союзник.",
+    "Sandbox_TeamMap_ShowDistance": "Показывать дистанцию",
+    "Sandbox_TeamMap_ShowDistance_tooltip": "Разрешить отображение расстояния в метрах/километрах рядом с именем союзника.",
+    "Sandbox_TeamMap_ShowDeadTeammates": "Показывать погибших",
+    "Sandbox_TeamMap_ShowDeadTeammates_tooltip": "Временно отображать метку погибших союзников до их выхода или возрождения.",
+    "Sandbox_TeamMap_AllowMiniMapPointers": "Указатели на краю миникарты",
+    "Sandbox_TeamMap_AllowMiniMapPointers_tooltip": "Разрешить стрелки-указатели по краям миникарты для союзников за пределами обзора.",
+    "Sandbox_TeamMap_AdminsSeeAll": "Админы видят всех",
+    "Sandbox_TeamMap_AdminsSeeAll_tooltip": "Игроки с правами администратора видят всех подключённых игроков (включая невидимых)."
+}

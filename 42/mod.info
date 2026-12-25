@@ -1,0 +1,9 @@
+name=Team Map
+id=TeamMap
+modversion=1.0.1
+versionMin=42.20.0
+author=RiseShield
+description=See your faction, safehouse, or co-op teammates on the world map and minimap in real time. Features directional arrows, distance, vehicle badges, off-screen minimap pointers, and click-to-center squad list.
+poster=poster.png
+icon=icon.png
+category=map

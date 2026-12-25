@@ -1,0 +1,23 @@
+{
+    "Sandbox_TeamMap": "Team Map",
+    "Sandbox_TeamMap_TeamMode": "Team Visibility Mode",
+    "Sandbox_TeamMap_TeamMode_tooltip": "Determines which online players are shown as your teammates on the world map and minimap.",
+    "Sandbox_TeamMap_TeamMode_option1": "Faction only",
+    "Sandbox_TeamMap_TeamMode_option2": "Safehouse only",
+    "Sandbox_TeamMap_TeamMode_option3": "Faction & Safehouse",
+    "Sandbox_TeamMap_TeamMode_option4": "Everyone (co-op)",
+    "Sandbox_TeamMap_UpdateIntervalMs": "Position Update Interval (ms)",
+    "Sandbox_TeamMap_UpdateIntervalMs_tooltip": "How often the server sends teammate coordinates to each player (250-5000 ms). Lower values are smoother; higher values save bandwidth.",
+    "Sandbox_TeamMap_ShowInVehicle": "Show Vehicle Indicator",
+    "Sandbox_TeamMap_ShowInVehicle_tooltip": "Display a vehicle badge when a teammate is inside a vehicle.",
+    "Sandbox_TeamMap_ShowDirection": "Show Facing Direction",
+    "Sandbox_TeamMap_ShowDirection_tooltip": "Draw directional arrows showing which way teammates are facing or moving.",
+    "Sandbox_TeamMap_ShowDistance": "Show Distance",
+    "Sandbox_TeamMap_ShowDistance_tooltip": "Allow displaying distance in meters/kilometers next to teammate names.",
+    "Sandbox_TeamMap_ShowDeadTeammates": "Show Dead Teammates",
+    "Sandbox_TeamMap_ShowDeadTeammates_tooltip": "Keep showing teammates who died until they disconnect or respawn.",
+    "Sandbox_TeamMap_AllowMiniMapPointers": "Allow Minimap Edge Pointers",
+    "Sandbox_TeamMap_AllowMiniMapPointers_tooltip": "Allow directional pointers on the edge of the minimap pointing toward off-screen teammates.",
+    "Sandbox_TeamMap_AdminsSeeAll": "Admins See Everyone",
+    "Sandbox_TeamMap_AdminsSeeAll_tooltip": "Players with admin visibility capability see all connected players (including invisible players)."
+}

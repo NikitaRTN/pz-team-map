@@ -1,0 +1,49 @@
+VERSION = 1,
+
+option TeamMap.TeamMode
+{
+    type = enum, numValues = 4, default = 3,
+    page = TeamMap, translation = TeamMap_TeamMode,
+}
+
+option TeamMap.UpdateIntervalMs
+{
+    type = integer, min = 250, max = 5000, default = 1000,
+    page = TeamMap, translation = TeamMap_UpdateIntervalMs,
+}
+
+option TeamMap.ShowInVehicle
+{
+    type = boolean, default = true,
+    page = TeamMap, translation = TeamMap_ShowInVehicle,
+}
+
+option TeamMap.ShowDirection
+{
+    type = boolean, default = true,
+    page = TeamMap, translation = TeamMap_ShowDirection,
+}
+
+option TeamMap.ShowDistance
+{
+    type = boolean, default = true,
+    page = TeamMap, translation = TeamMap_ShowDistance,
+}
+
+option TeamMap.ShowDeadTeammates
+{
+    type = boolean, default = false,
+    page = TeamMap, translation = TeamMap_ShowDeadTeammates,
+}
+
+option TeamMap.AllowMiniMapPointers
+{
+    type = boolean, default = true,
+    page = TeamMap, translation = TeamMap_AllowMiniMapPointers,
+}
+
+option TeamMap.AdminsSeeAll
+{
+    type = boolean, default = false,
+    page = TeamMap, translation = TeamMap_AdminsSeeAll,
+}
