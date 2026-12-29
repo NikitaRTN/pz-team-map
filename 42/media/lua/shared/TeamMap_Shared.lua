@@ -1,7 +1,7 @@
 TeamMap = TeamMap or {}
 
 TeamMap.MOD_ID = "TeamMap"
-TeamMap.VERSION = "1.0.0"
+TeamMap.VERSION = "1.0.1"
 
 TeamMap.CMD_REQUEST_SYNC = "requestSync"
 TeamMap.CMD_SYNC = "sync"
