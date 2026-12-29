@@ -109,7 +109,10 @@ def commit_changenote(revision: str) -> str:
     return "\n\n".join(filter(None, (message, f"Git {revision[:12]}")))
 
 
-def verify_artifact(artifact: Path, revision: str) -> Path:
+PREVIEW_MAX_BYTES = 1_024_000
+
+
+def verify_artifact(artifact: Path, revision: str) -> tuple[Path, Path | None]:
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise SystemExit("Invalid Git SHA")
     if (artifact / "revision.txt").read_text(encoding="ascii").strip() != revision:
@@ -127,11 +130,24 @@ def verify_artifact(artifact: Path, revision: str) -> Path:
 
     if not actual_lines or actual_lines != expected_lines:
         raise SystemExit("Artifact SHA-256 verification failed")
-    return content_dir
+
+    preview_path = artifact / "preview.png"
+    preview_sum = artifact / "PREVIEW_SHA256"
+    if preview_path.is_file() or preview_sum.is_file():
+        if not (preview_path.is_file() and preview_sum.is_file()):
+            raise SystemExit("Incomplete preview artifact (preview.png / PREVIEW_SHA256)")
+        if preview_path.stat().st_size > PREVIEW_MAX_BYTES:
+            raise SystemExit("preview.png exceeds 1 MB Steam Workshop limit")
+        expected_preview = preview_sum.read_text(encoding="ascii").strip()
+        if expected_preview != f"{sha256(preview_path)}  preview.png":
+            raise SystemExit("Preview SHA-256 verification failed")
+        return content_dir, preview_path
+
+    return content_dir, None
 
 
 def publish(artifact: Path, revision: str) -> None:
-    content_dir = verify_artifact(artifact, revision)
+    content_dir, preview_path = verify_artifact(artifact, revision)
 
     steam_username = os.environ.get("PZ_STEAM_USERNAME", "").strip()
     if not steam_username:
@@ -148,6 +164,12 @@ def publish(artifact: Path, revision: str) -> None:
             content_copy = directory / "content"
             shutil.copytree(content_dir, content_copy)
 
+            preview_line = ""
+            if preview_path is not None:
+                preview_copy = directory / "preview.png"
+                shutil.copyfile(preview_path, preview_copy)
+                preview_line = f'    "previewfile" "{preview_copy}"\n'
+
             vdf = directory / "upload.vdf"
             vdf.write_text(
                 f'''"workshopitem"
@@ -155,7 +177,7 @@ def publish(artifact: Path, revision: str) -> None:
     "appid" "{APP_ID}"
     "publishedfileid" "{ITEM_ID}"
     "contentfolder" "{content_copy}"
-    "changenote" "{commit_changenote(revision)}"
+{preview_line}    "changenote" "{commit_changenote(revision)}"
 }}
 ''',
                 encoding="utf-8",

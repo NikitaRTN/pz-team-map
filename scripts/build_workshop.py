@@ -11,6 +11,22 @@ from workshop_layout import CONTENT_ROOTS, MOD_ID
 
 
 ROOT = Path(__file__).resolve().parent.parent
+PREVIEW_MAX_BYTES = 1_024_000
+
+
+def build_preview(poster_path: Path, dst: Path) -> None:
+    from PIL import Image
+
+    with Image.open(poster_path) as src:
+        rgb = src.convert("RGB")
+        for size in ((512, 512), (256, 256)):
+            resized = rgb.resize(size, Image.Resampling.LANCZOS)
+            resized.save(dst, format="PNG", optimize=True)
+            if dst.stat().st_size <= PREVIEW_MAX_BYTES:
+                return
+    raise SystemExit(
+        f"Generated preview.png exceeds Steam limit ({dst.stat().st_size} > {PREVIEW_MAX_BYTES} bytes)"
+    )
 
 
 def sha256(path: Path) -> str:
@@ -172,15 +188,32 @@ def build(output: Path, repo: Path = ROOT, require_luac: bool = False) -> None:
 
         checksum_lines.sort(key=lambda line: line.split("  ", 1)[1])
 
+        poster_path = repo / "42" / "poster.png"
+        preview_src: Path | None = None
+        if poster_path.is_file():
+            preview_src = staging / "preview.png"
+            build_preview(poster_path, preview_src)
+
         output.mkdir()
         content_dir.rename(output / "content")
         (output / "SHA256SUMS").write_text("\n".join(checksum_lines) + "\n", encoding="ascii")
+        if preview_src is not None:
+            preview_dst = output / "preview.png"
+            preview_src.rename(preview_dst)
+            (output / "PREVIEW_SHA256").write_text(
+                f"{sha256(preview_dst)}  preview.png\n", encoding="ascii"
+            )
         (output / "revision.txt").write_text(f"{revision}\n", encoding="ascii")
 
     total_bytes = sum(p.stat().st_size for p in (output / "content").rglob("*") if p.is_file())
+    preview_note = (
+        f", preview.png {(output / 'preview.png').stat().st_size:,} bytes"
+        if (output / "preview.png").is_file()
+        else ""
+    )
     print(
         f"Package verified: {MOD_ID} v{mod_version}, {len(runtime_files)} files, "
-        f"{total_bytes:,} bytes, commit {revision}"
+        f"{total_bytes:,} bytes{preview_note}, commit {revision}"
     )
 
 

@@ -13,10 +13,20 @@ class WorkshopScriptsTest(unittest.TestCase):
             out = Path(tmp) / "pkg"
             build_workshop.build(out, repo=build_workshop.ROOT, require_luac=False)
             revision = (out / "revision.txt").read_text(encoding="ascii").strip()
-            content_dir = publish_workshop.verify_artifact(out, revision)
+            content_dir, preview_path = publish_workshop.verify_artifact(out, revision)
             self.assertTrue((content_dir / "mods" / MOD_ID / "42" / "mod.info").is_file())
             self.assertFalse((content_dir / "mods" / MOD_ID / "README.md").exists())
             self.assertFalse((content_dir / "mods" / MOD_ID / "scripts").exists())
+            self.assertIsNotNone(preview_path)
+            self.assertTrue(preview_path.is_file())
+            self.assertLessEqual(preview_path.stat().st_size, 1_024_000)
+
+            # Tampering with preview.png must fail verification.
+            orig_preview = preview_path.read_bytes()
+            preview_path.write_bytes(orig_preview + b"x")
+            with self.assertRaises(SystemExit):
+                publish_workshop.verify_artifact(out, revision)
+            preview_path.write_bytes(orig_preview)
 
             # Tampering with a packaged file must fail SHA-256 verification.
             mod_info = content_dir / "mods" / MOD_ID / "42" / "mod.info"
