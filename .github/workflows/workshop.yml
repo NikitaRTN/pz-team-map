@@ -1,0 +1,104 @@
+name: Проверки и Steam Workshop
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Проверка мода и сборка пакета
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Установить Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Проверить скрипты публикации
+        run: python3 -B -m unittest discover -s scripts -p 'test_workshop*.py' -v
+
+      - name: Собрать и проверить пакет Workshop
+        run: python3 -B scripts/build_workshop.py "$RUNNER_TEMP/workshop" --require-luac
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: pz-workshop-${{ github.sha }}
+          path: ${{ runner.temp }}/workshop
+          if-no-files-found: error
+          compression-level: 6
+          overwrite: true
+
+  publish:
+    name: Обновить Team Map в Steam Workshop
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PZ_STEAM_USERNAME != ''
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: pz-workshop-3862320785
+      cancel-in-progress: false
+    steps:
+      - name: Проверить наличие STEAM_CONFIG_VDF
+        id: steam_secret
+        env:
+          HAS_CONFIG: ${{ secrets.STEAM_CONFIG_VDF != '' }}
+        run: |
+          if [ "$HAS_CONFIG" != "true" ]; then
+            echo "::warning::Secret STEAM_CONFIG_VDF is not set. Skipping Steam Workshop upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.steam_secret.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: steps.steam_secret.outputs.ready == 'true'
+        with:
+          name: pz-workshop-${{ github.sha }}
+          path: ${{ runner.temp }}/pz-workshop-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Установить SteamCMD
+        if: steps.steam_secret.outputs.ready == 'true'
+        run: |
+          echo "steamcmd steamcmd/question select I AGREE" | sudo debconf-set-selections
+          sudo dpkg --add-architecture i386
+          sudo add-apt-repository -y multiverse
+          sudo apt-get update
+          sudo apt-get install -y lib32gcc-s1 steamcmd
+          sudo ln -sf /usr/games/steamcmd /usr/local/bin/steamcmd
+
+      - name: Отправить проверенный пакет в Steam
+        if: steps.steam_secret.outputs.ready == 'true'
+        env:
+          PZ_STEAM_USERNAME: ${{ vars.PZ_STEAM_USERNAME }}
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_DIR: ${{ runner.temp }}/pz-workshop-${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 scripts/publish_workshop.py "$PACKAGE_DIR" "$GITHUB_SHA"
+
+      - name: Очистить временную сессию Steam
+        if: always()
+        run: |
+          rm -f "$HOME/Steam/config/config.vdf" \
+                "$HOME/.steam/steam/config/config.vdf" \
+                "$HOME/.local/share/Steam/config/config.vdf"

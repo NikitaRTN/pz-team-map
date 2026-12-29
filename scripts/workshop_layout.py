@@ -1,0 +1,4 @@
+APP_ID = "108600"
+ITEM_ID = "3862320785"
+MOD_ID = "TeamMap"
+CONTENT_ROOTS = ("42", "common")
