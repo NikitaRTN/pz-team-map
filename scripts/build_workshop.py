@@ -136,8 +136,12 @@ def collect_runtime_files(repo: Path) -> list[Path]:
         if not root_dir.is_dir():
             continue
         for path in sorted(root_dir.rglob("*")):
-            if path.is_file():
-                files.append(path.relative_to(repo))
+            if not path.is_file():
+                continue
+            rel = path.relative_to(repo)
+            if any(part.startswith(".") for part in rel.parts):
+                continue
+            files.append(rel)
     if not files:
         raise SystemExit("No runtime mod files found to package")
     return files
