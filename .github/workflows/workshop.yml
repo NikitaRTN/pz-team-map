@@ -80,12 +80,13 @@ jobs:
       - name: Установить SteamCMD
         if: steps.steam_secret.outputs.ready == 'true'
         run: |
-          echo "steamcmd steamcmd/question select I AGREE" | sudo debconf-set-selections
           sudo dpkg --add-architecture i386
-          sudo add-apt-repository -y multiverse
           sudo apt-get update
-          sudo apt-get install -y lib32gcc-s1 steamcmd
-          sudo ln -sf /usr/games/steamcmd /usr/local/bin/steamcmd
+          sudo apt-get install -y lib32gcc-s1 ca-certificates curl
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$RUNNER_TEMP/steamcmd"
+          sudo ln -sf "$RUNNER_TEMP/steamcmd/steamcmd.sh" /usr/local/bin/steamcmd
+          steamcmd +quit
 
       - name: Отправить проверенный пакет в Steam
         if: steps.steam_secret.outputs.ready == 'true'
